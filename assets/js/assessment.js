@@ -27,7 +27,14 @@
   }
   function msg(id, text, ok) { var el = $(id); el.className = "form-msg " + (ok ? "ok" : "error"); el.textContent = text; }
 
+  // Preview mode: outside the real site and before the backend exists, codes are faked (any 6 digits work)
+  var demo = !C.backendUrl && !/(^|\.)iqquestacademy\.com$|github\.io$/.test(location.hostname);
   function api(payload) {
+    if (demo) {
+      return new Promise(function (res) {
+        setTimeout(function () { res(payload.action === "verifyOtp" ? { ok: true, proof: "preview" } : { ok: true }); }, 400);
+      });
+    }
     return fetch(C.backendUrl, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -46,7 +53,8 @@
   function errText(res) { return (res && errors[res.error]) || "Something went wrong. Please try again."; }
 
   // Opening-soon mode until the backend is connected
-  if (!C.backendUrl) { show("stage-soon"); return; }
+  if (!C.backendUrl && !demo) { show("stage-soon"); return; }
+  if (demo) { var dn = document.getElementById("demo-note"); if (dn) dn.classList.remove("hidden"); }
   show("stage-details");
 
   // Age options
@@ -189,7 +197,7 @@
 
     $("r-title").textContent = state.details.childName + "'s thinking-skills snapshot";
     $("r-summary").textContent = state.details.childName + " answered " + correct + " of " + state.questions.length +
-      " puzzles set for " + state.band.label.toLowerCase() + ", in about " + Math.max(1, Math.round(secs / 60)) + " minutes.";
+      " puzzles set for " + state.band.label.toLowerCase() + ", in about " + (function (m) { return m + (m === 1 ? " minute." : " minutes."); })(Math.max(1, Math.round(secs / 60)));
     var bars = $("r-bars"); bars.innerHTML = "";
     keys.forEach(function (k) {
       var pct = Math.round(skills[k].right / skills[k].total * 100);

@@ -16,6 +16,38 @@
     });
   }
 
+  // Dropdown menus: hover on desktop, tap the arrow to expand or collapse
+  var menus = document.querySelectorAll(".has-menu");
+  menus.forEach(function (li) {
+    var btn = li.querySelector(".sub-toggle");
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = !li.classList.contains("open");
+      menus.forEach(function (m) { m.classList.remove("open"); m.querySelector(".sub-toggle").setAttribute("aria-expanded", "false"); });
+      li.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+  // On phones and tablets, tapping a heading drops its list instead of leaving the page
+  var small = window.matchMedia ? window.matchMedia("(max-width: 960px)") : { matches: false };
+  menus.forEach(function (li) {
+    li.querySelector(".menu-head > a").addEventListener("click", function (e) {
+      if (!small.matches) return;
+      e.preventDefault();
+      li.querySelector(".sub-toggle").click();
+    });
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".has-menu")) menus.forEach(function (m) { m.classList.remove("open"); m.querySelector(".sub-toggle").setAttribute("aria-expanded", "false"); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") menus.forEach(function (m) { m.classList.remove("open"); });
+  });
+  // Close the mobile menu after picking a link on the same page
+  document.querySelectorAll(".submenu a").forEach(function (a) {
+    a.addEventListener("click", function () { if (links) links.classList.remove("open"); menus.forEach(function (m) { m.classList.remove("open"); }); });
+  });
+
   // WhatsApp links: <a data-wa="optional prefilled message">
   document.querySelectorAll("[data-wa]").forEach(function (a) {
     a.setAttribute("href", waLink(a.getAttribute("data-wa") || "Hi IQ Quest Academy, I'd like to know more."));

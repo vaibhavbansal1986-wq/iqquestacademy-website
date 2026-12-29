@@ -7,22 +7,52 @@ OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "../website")
 SITE = "https://www.iqquestacademy.com"
 
 NAV = [
-    ("index.html", "Home"),
-    ("programmes.html", "Programmes"),
-    ("how-it-works.html", "How a session works"),
-    ("about.html", "About us"),
-    ("videos.html", "Videos"),
-    ("contact.html", "Contact"),
+    ("index.html", "Home", []),
+    ("programmes.html", "Programmes", [
+        ("programmes.html#regular", "3 days a week", "Steady practice around school"),
+        ("programmes.html#plus", "5 days a week", "A puzzle a day, extra Olympiad practice"),
+        ("programmes.html#holidays", "Holiday courses and camps", "Olympiad readiness and thinking camps"),
+        ("programmes.html#joining", "How to join", "Free assessment, then pick your days"),
+    ]),
+    ("how-it-works.html", "How it works", [
+        ("how-it-works.html#lesson", "The 15-minute lesson", "One thinking idea a day"),
+        ("how-it-works.html#practice", "Practice sheets", "Colourful puzzles set for each age"),
+        ("how-it-works.html#scorecard", "Progress scorecard", "See every skill, every month"),
+        ("how-it-works.html#batches", "Batches and parent meetings", "Small groups, set days"),
+    ]),
+    ("about.html", "About us", [
+        ("about.html#founder", "Our founder", "Vaibhav Bansal, Chartered Accountant"),
+        ("about.html#vision", "The vision", "Why IQ Quest Academy began"),
+        ("about.html#why", "Why thinking skills", "What we believe"),
+    ]),
+    ("videos.html", "Videos", [
+        ("videos.html#puzzles", "Puzzle challenges", "Can your child solve this?"),
+        ("videos.html#tips", "Parent tips", "Free ideas to try at home"),
+        ("videos.html#olympiad", "Olympiad questions", "Solved step by step"),
+    ]),
+    ("contact.html", "Contact", [
+        ("contact.html#book", "Book a free assessment", "Fill a short form"),
+        ("contact.html#chat", "WhatsApp and email", "The quickest way to reach us"),
+        ("contact.html#where", "Where we are", "Smart World Gems, Sector 89"),
+    ]),
 ]
 
 WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8C29 8.7 23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.9-3.8-1.9-5.9C5 10 9.9 5.2 16 5.2S27 10 27 15.9s-4.9 10.5-11 10.5zm6-7.8c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.3-.7.1-.3-.2-1.4-.5-2.7-1.6-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1.1-2.6c-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 2-.8 2.3-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.6-.4z"/></svg>'
 
 
 def page(filename, title, description, body, scripts=()):
-    nav = "".join(
-        f'<li><a href="{href}"{" aria-current=\"page\"" if href == filename else ""}>{label}</a></li>'
-        for href, label in NAV
-    )
+    def item(href, label, kids):
+        cur = ' aria-current="page"' if href == filename else ""
+        if not kids:
+            return f'<li><a href="{href}"{cur}>{label}</a></li>'
+        sub = (f'<li class="sub-overview"><a href="{href}"><strong>Open the {label} page</strong><span>Everything in one place</span></a></li>'
+               + "".join(f'<li><a href="{h}"><strong>{t}</strong><span>{d}</span></a></li>' for h, t, d in kids))
+        mid = href.split(".")[0] + "-menu"
+        return (f'<li class="has-menu"><div class="menu-head"><a href="{href}"{cur}>{label}</a>'
+                f'<button class="sub-toggle" type="button" aria-expanded="false" aria-controls="{mid}" aria-label="Show {label} options">'
+                f'<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>'
+                f'<ul class="submenu" id="{mid}">{sub}</ul></li>')
+    nav = "".join(item(*n) for n in NAV)
     extra = "".join(f'<script src="assets/js/{s}"></script>' for s in scripts)
     canonical = SITE + "/" + ("" if filename == "index.html" else filename)
     html = f"""<!DOCTYPE html>
@@ -31,6 +61,7 @@ def page(filename, title, description, body, scripts=()):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+<meta name="claude:search" content="Website for IQ Quest Academy, a thinking-skills academy for children in Gurugram. Visitors read about programmes and sessions, book a free assessment and take a free online puzzle check. Midnight blue and coral design with a light-bulb logo.">
 <meta name="description" content="{description}">
 <link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{title}">
@@ -179,6 +210,20 @@ page("index.html", "IQ Quest Academy | Thinking skills for children in Gurugram"
   </div>
 </section>
 
+<section class="section-alt founder-strip">
+  <div class="container founder">
+    <div class="founder-photo small">
+      <img src="assets/img/founder.jpg" alt="Vaibhav Bansal, founder of IQ Quest Academy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'founder-initials',textContent:'VB'}))">
+    </div>
+    <div>
+      <span class="eyebrow">Founded by Vaibhav Bansal, CA</span>
+      <h2>Two decades in business, one mission for children</h2>
+      <p>A Chartered Accountant and co-founder of five ventures, Vaibhav started IQ Quest Academy to give children the thinking skills that a fast-changing, AI-driven world will ask of them.</p>
+      <a class="btn btn-dark" href="about.html#founder">Read his story</a>
+    </div>
+  </div>
+</section>
+
 <section>
   <div class="container">
     <div class="section-head">
@@ -209,7 +254,7 @@ page("programmes.html", "Programmes | IQ Quest Academy, Gurugram",
 <section>
   <div class="container">
     <div class="grid grid-2">
-      <div class="card">
+      <div class="card" id="regular">
         <span class="eyebrow">Regular</span>
         <h2>3 days a week</h2>
         <ul class="ticks">
@@ -219,7 +264,7 @@ page("programmes.html", "Programmes | IQ Quest Academy, Gurugram",
           <li>Monthly progress scorecard</li>
         </ul>
       </div>
-      <div class="card card-highlight">
+      <div class="card card-highlight" id="plus">
         <span class="badge">Most practice</span>
         <span class="eyebrow">Plus</span>
         <h2>5 days a week</h2>
@@ -234,7 +279,7 @@ page("programmes.html", "Programmes | IQ Quest Academy, Gurugram",
   </div>
 </section>
 
-<section class="section-alt">
+<section class="section-alt" id="holidays">
   <div class="container">
     <div class="section-head">
       <span class="eyebrow">School breaks</span>
@@ -250,7 +295,7 @@ page("programmes.html", "Programmes | IQ Quest Academy, Gurugram",
 <section>
   <div class="container">
     <div class="grid grid-2" style="align-items:center">
-      <div>
+      <div id="joining">
         <h2>Joining is simple</h2>
         <div class="steps">
           <div class="step"><div class="step-num">1</div><div><h3>Free assessment</h3><p>A fun, no pass-or-fail check of how your child thinks.</p></div></div>
@@ -282,15 +327,15 @@ page("how-it-works.html", "How a session works | IQ Quest Academy",
 <section>
   <div class="container">
     <div class="steps">
-      <div class="step"><div class="step-num">15<small>min</small></div><div><h3>A short lesson on one idea</h3><p>One thinking concept a day, taught with examples children can see and touch. Short enough to keep attention, focused enough to stick.</p></div></div>
-      <div class="step"><div class="step-num">📝</div><div><h3>Today's practice sheet</h3><p>A colourful printed sheet of puzzles built on today's idea, set for your child's age.</p></div></div>
+      <div class="step" id="lesson"><div class="step-num">15<small>min</small></div><div><h3>A short lesson on one idea</h3><p>One thinking concept a day, taught with examples children can see and touch. Short enough to keep attention, focused enough to stick.</p></div></div>
+      <div class="step" id="practice"><div class="step-num">📝</div><div><h3>Today's practice sheet</h3><p>A colourful printed sheet of puzzles built on today's idea, set for your child's age.</p></div></div>
       <div class="step"><div class="step-num">✔️</div><div><h3>Yesterday's sheet, scored</h3><p>We go through the last sheet together, so mistakes become lessons, not worries.</p></div></div>
-      <div class="step"><div class="step-num">⭐</div><div><h3>Progress scorecard</h3><p>Stars and scores for each skill. Parents see exactly which skills their child has mastered, every month.</p></div></div>
+      <div class="step" id="scorecard"><div class="step-num">⭐</div><div><h3>Progress scorecard</h3><p>Stars and scores for each skill. Parents see exactly which skills their child has mastered, every month.</p></div></div>
     </div>
   </div>
 </section>
 
-<section class="section-alt">
+<section class="section-alt" id="batches">
   <div class="container grid grid-3">
     <div class="card"><h3>Small batches</h3><p>Children of the same age learn together, so every puzzle is the right level.</p></div>
     <div class="card"><h3>Set days</h3><p>Each child has fixed days, so it fits neatly around school and other classes.</p></div>
@@ -301,7 +346,7 @@ page("how-it-works.html", "How a session works | IQ Quest Academy",
 
 # ---------------- About ----------------
 page("about.html", "About us | IQ Quest Academy, Gurugram",
-     "Why IQ Quest Academy teaches thinking skills: reasoning, problem solving and focus for children in Gurugram.",
+     "Meet Vaibhav Bansal, Chartered Accountant and founder of IQ Quest Academy, and the vision behind a thinking-skills academy for children in Gurugram.",
      """
 <section class="page-hero">
   <div class="container">
@@ -310,10 +355,51 @@ page("about.html", "About us | IQ Quest Academy, Gurugram",
   </div>
 </section>
 
-<section>
+<section id="founder">
+  <div class="container founder">
+    <div class="founder-photo">
+      <img src="assets/img/founder.jpg" alt="Vaibhav Bansal, founder of IQ Quest Academy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'founder-initials',textContent:'VB'}))">
+    </div>
+    <div>
+      <span class="eyebrow">Our founder</span>
+      <h2>Vaibhav Bansal</h2>
+      <p class="founder-role">Chartered Accountant · Founder, IQ Quest Academy</p>
+      <div class="stat-row">
+        <div class="stat"><strong>20 years</strong><span>in industry, since 2006</span></div>
+        <div class="stat"><strong>CA</strong><span>qualified in 2010</span></div>
+        <div class="stat"><strong>5</strong><span>ventures co-founded</span></div>
+      </div>
+      <p>Vaibhav has spent two decades inside businesses of every kind. As a Chartered Accountant he has worked across automobiles, credit, audit, advisory, taxation, consulting, food and beverage, hotels and liquor, seeing up close how organisations think, decide and grow.</p>
+      <div class="ventures">
+        <h3>Ventures co-founded</h3>
+        <ol>
+          <li><span class="v-name">PremiumCAD Private Limited</span></li>
+          <li><span class="v-name">RS Solar</span><span class="v-field">Solar energy</span></li>
+          <li><span class="v-name">RKN Financial Services</span><span class="v-field">Financial consultancy</span></li>
+          <li><span class="v-name">Zefficacy Software and AI Private Limited</span><span class="v-field">Software and AI</span></li>
+          <li><span class="v-name">IQ Quest Academy</span><span class="v-field">Thinking skills for children</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="vision">
+  <div class="container vision">
+    <span class="eyebrow">The vision</span>
+    <h2>It began as a father's question</h2>
+    <p class="vision-lead">"What will my own children need to stand out in a world that AI is changing every year?"</p>
+    <p>Working across so many industries showed Vaibhav one thing again and again: the people who do well are the ones who can think clearly, adapt quickly and solve problems they have never seen before. With generative AI changing how the world works, that matters more for today's children than ever.</p>
+    <p>School gives children a strong foundation of knowledge. But on its own, a traditional curriculum has little time to build the agility, reasoning and problem-solving habits that a fast-changing, global and AI-driven world will ask of them.</p>
+    <p>What started as a concern for his own kids grew into IQ Quest Academy: a place where children at large can build those thinking skills step by step, reach their real potential, and face an unpredictable future with confidence and a competitive edge.</p>
+  </div>
+</section>
+
+<section id="why">
   <div class="container grid grid-2">
     <div>
-      <h2>Why thinking skills?</h2>
+      <span class="eyebrow">Why thinking skills</span>
+      <h2>Skills that last beyond any exam</h2>
       <p>Marks come and go with each exam. The ability to spot a pattern, reason through a problem and stay focused stays for life, and it helps in every subject.</p>
       <p>IQ Quest Academy is a thinking-skills programme for children in Gurugram. We are not tuition and we don't do homework help. We build the skills underneath: reasoning, problem solving and focus, one puzzle a day.</p>
     </div>
@@ -353,9 +439,9 @@ page("videos.html", "Videos and puzzles | IQ Quest Academy",
 <section>
   <div class="container">
     <div class="grid grid-3">
-      <a class="card video-card" href="https://www.youtube.com/@iqquestacademy" target="_blank" rel="noopener"><div class="video-thumb">▶</div><h3>Puzzle challenges</h3><p>"Can your 8-year-old solve this?" Pause, think, then see the answer.</p></a>
-      <a class="card video-card" href="https://www.youtube.com/@iqquestacademy" target="_blank" rel="noopener"><div class="video-thumb">💡</div><h3>Parent tips</h3><p>Simple, free ideas to build thinking skills at home.</p></a>
-      <a class="card video-card" href="https://www.youtube.com/@iqquestacademy" target="_blank" rel="noopener"><div class="video-thumb">🏆</div><h3>Olympiad questions</h3><p>Sample questions solved step by step.</p></a>
+      <a class="card video-card" id="puzzles" href="https://www.youtube.com/@iqquestacademy" target="_blank" rel="noopener"><div class="video-thumb">▶</div><h3>Puzzle challenges</h3><p>"Can your 8-year-old solve this?" Pause, think, then see the answer.</p></a>
+      <a class="card video-card" id="tips" href="https://www.youtube.com/@iqquestacademy" target="_blank" rel="noopener"><div class="video-thumb">💡</div><h3>Parent tips</h3><p>Simple, free ideas to build thinking skills at home.</p></a>
+      <a class="card video-card" id="olympiad" href="https://www.youtube.com/@iqquestacademy" target="_blank" rel="noopener"><div class="video-thumb">🏆</div><h3>Olympiad questions</h3><p>Sample questions solved step by step.</p></a>
     </div>
     <div class="cta-band" style="margin-top:2.5rem">
       <div><h2>Follow for a new puzzle every day</h2><p>New videos on YouTube and Instagram.</p></div>
@@ -381,7 +467,7 @@ page("contact.html", "Contact and free assessment | IQ Quest Academy, Gurugram",
 
 <section>
   <div class="container grid grid-2">
-    <div class="card">
+    <div class="card" id="book">
       <h2>Book the free assessment</h2>
       <p class="small">Fun puzzles, no pass or fail, and a report on your child's strengths. Please fill this in as the parent or guardian.</p>
       <form id="booking-form" novalidate>
@@ -407,7 +493,7 @@ page("contact.html", "Contact and free assessment | IQ Quest Academy, Gurugram",
       </form>
     </div>
     <div>
-      <div class="card card-dark" style="margin-bottom:1.4rem">
+      <div class="card card-dark" id="chat" style="margin-bottom:1.4rem">
         <h3>Chat with us</h3>
         <p>The quickest way to reach us is WhatsApp.</p>
         <a class="btn btn-whatsapp" data-wa href="#">WhatsApp <span data-wa-display>+91 93108 63021</span></a>
@@ -416,7 +502,7 @@ page("contact.html", "Contact and free assessment | IQ Quest Academy, Gurugram",
         <h3>Email</h3>
         <p><a href="mailto:sales@iqquestacademy.com">sales@iqquestacademy.com</a></p>
       </div>
-      <div class="card">
+      <div class="card" id="where">
         <h3>Where we are</h3>
         <p>Smart World Gems, Sector 89, Gurugram. We share the exact flat number on WhatsApp when you book.</p>
         <p class="small">More centres in New Gurgaon societies are opening soon.</p>
@@ -439,6 +525,7 @@ page("assessment.html", "Free online thinking-skills check | IQ Quest Academy",
 
 <section id="assessment">
   <div class="container quiz-wrap">
+    <p id="demo-note" class="note hidden">Preview mode: no codes are sent. Type any 6 digits to go on.</p>
     <div class="stepper" aria-hidden="true"><span>1. Parent details</span><span>2. Verify</span><span>3. Puzzles</span><span>4. Result</span></div>
 
     <div id="stage-soon" class="q-card hidden">

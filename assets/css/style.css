@@ -45,19 +45,72 @@ img { max-width: 100%; display: block; }
 .brand img { width: 46px; height: 46px; border-radius: 12px; }
 .brand-name { font-family: "Poppins", sans-serif; font-weight: 700; font-size: 1.15rem; line-height: 1.1; }
 .brand-name span { display: block; color: var(--coral); font-size: .72rem; letter-spacing: .28em; text-transform: uppercase; font-weight: 600; }
-.nav-links { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; align-items: center; }
-.nav-links a { color: var(--grey); text-decoration: none; font-weight: 700; padding: .5rem .7rem; border-radius: 10px; font-size: .95rem; }
-.nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--white); background: var(--midnight-2); }
-.nav-links .btn { margin-left: .4rem; }
+.nav-links { display: flex; gap: .15rem; list-style: none; margin: 0; padding: 0; align-items: center; }
+.nav-links > li { position: relative; }
+.nav-links a { color: var(--grey); text-decoration: none; font-weight: 700; padding: .5rem .7rem; border-radius: 10px; font-size: .95rem; display: block; }
+.nav-links > li > a:hover, .menu-head > a:hover, .nav-links a[aria-current="page"] { color: var(--white); background: var(--midnight-2); }
+.nav-links .btn { margin-left: .4rem; color: var(--midnight); }
+.menu-head { display: flex; align-items: center; }
+.menu-head > a { padding-right: .2rem; }
+.sub-toggle { background: none; border: 0; color: var(--grey); width: 28px; height: 32px; display: grid; place-items: center; cursor: pointer; border-radius: 8px; padding: 0; }
+.sub-toggle svg { width: 12px; height: 8px; transition: transform .25s ease; }
+.sub-toggle:hover { color: var(--coral); }
+.has-menu.open .sub-toggle svg { transform: rotate(180deg); }
+.submenu { list-style: none; margin: 0; padding: .6rem; position: absolute; top: calc(100% + 10px); left: 50%; width: 290px; background: var(--white); border-radius: 18px; box-shadow: 0 24px 50px rgba(15, 27, 61, .28); opacity: 0; visibility: hidden; transform: translate(-50%, 8px); transition: opacity .2s ease, transform .2s ease, visibility .2s; z-index: 70; }
+.submenu::before { content: ""; position: absolute; top: -10px; left: 0; right: 0; height: 10px; }
+.submenu a { color: var(--midnight); padding: .65rem .8rem; border-radius: 12px; font-size: .95rem; border-left: 3px solid transparent; transition: background .15s ease, border-color .15s ease, padding .15s ease; }
+.submenu a strong { display: block; font-family: "Poppins", sans-serif; font-weight: 600; }
+.submenu a span { display: block; color: var(--muted); font-weight: 600; font-size: .82rem; }
+.submenu a:hover, .submenu a:focus { background: var(--cream); border-left-color: var(--coral); padding-left: 1rem; }
+@media (hover: hover) and (min-width: 961px) {
+  .has-menu:hover .submenu, .has-menu:focus-within .submenu { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .has-menu:hover .sub-toggle svg { transform: rotate(180deg); }
+}
+@media (min-width: 961px) { .has-menu.open .submenu { opacity: 1; visibility: visible; transform: translate(-50%, 0); } }
 .menu-toggle { display: none; background: none; border: 2px solid var(--midnight-2); color: var(--white); border-radius: 10px; padding: .45rem .7rem; font-size: 1rem; font-weight: 700; cursor: pointer; }
 
+/* Phones and tablets: headings always visible in a strip under the logo; tap one to drop its list */
 @media (max-width: 960px) {
-  .menu-toggle { display: inline-block; }
-  .nav-links { display: none; position: absolute; top: 70px; left: 0; right: 0; background: var(--midnight); flex-direction: column; align-items: stretch; padding: .5rem 1.25rem 1.25rem; }
-  .nav-links.open { display: flex; }
-  .nav-links a { padding: .8rem; }
-  .nav-links .btn { margin: .5rem 0 0; text-align: center; }
+  .nav { flex-wrap: wrap; min-height: 0; padding-top: .6rem; gap: .3rem; }
+  .menu-toggle { display: none; }
+  .nav-links { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: .55rem; gap: .2rem; -webkit-overflow-scrolling: touch; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links > li, .has-menu { position: static; flex: none; }
+  .nav-links a { padding: .45rem .55rem; font-size: .9rem; white-space: nowrap; }
+  .menu-head > a { padding-right: 0; }
+  .sub-toggle { width: 22px; height: 30px; }
+  .nav-links .btn { margin-left: .2rem; }
+  .submenu { position: absolute; left: 0; right: 0; top: 100%; width: auto; transform: translateY(-6px); border-radius: 0 0 18px 18px; padding: .5rem; max-height: 70vh; overflow-y: auto; }
+  .has-menu.open .submenu { opacity: 1; visibility: visible; transform: none; }
+  .has-menu.open > .menu-head > a { color: var(--white); background: var(--midnight-2); }
+  .sub-overview { display: block; }
 }
+.sub-overview { display: none; }
+
+/* Smooth page changes */
+@view-transition { navigation: auto; }
+main { animation: page-in .35s ease both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { main { animation: none; } .submenu, .nav-links { transition: none; } }
+:target { scroll-margin-top: 90px; }
+section[id], .card[id], .step[id], div[id] { scroll-margin-top: 90px; }
+
+/* Founder */
+.founder { display: grid; grid-template-columns: 300px 1fr; gap: 3rem; align-items: center; }
+.founder-photo img, .founder-initials { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 28px; box-shadow: 0 24px 50px rgba(15, 27, 61, .25); border: 6px solid var(--white); outline: 3px solid var(--coral); }
+.founder-initials { display: grid; place-items: center; background: linear-gradient(160deg, var(--midnight-2), var(--midnight)); color: var(--coral); font-family: "Poppins", sans-serif; font-size: 4.5rem; font-weight: 700; }
+.founder-photo.small { max-width: 220px; }
+.founder-strip .founder { grid-template-columns: 220px 1fr; }
+.founder-role { color: var(--orange); font-weight: 800; margin-top: -.3rem; }
+.stat-row { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.2rem 0 1.4rem; }
+.stat { background: var(--midnight); color: var(--grey); border-radius: 16px; padding: .8rem 1.1rem; min-width: 140px; }
+.stat strong { display: block; color: var(--coral); font-family: "Poppins", sans-serif; font-size: 1.5rem; line-height: 1.1; }
+.stat span { font-size: .85rem; font-weight: 700; }
+ul.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+ul.chips li { background: var(--peach); color: var(--midnight); font-weight: 800; padding: .45rem .9rem; border-radius: 999px; font-size: .92rem; }
+.vision { max-width: 780px; }
+.vision-lead { font-family: "Poppins", sans-serif; font-size: clamp(1.2rem, 2.6vw, 1.55rem); color: var(--midnight); border-left: 5px solid var(--coral); padding-left: 1.2rem; margin: 1.2rem 0 1.6rem; }
+@media (max-width: 760px) { .founder, .founder-strip .founder { grid-template-columns: 1fr; gap: 1.6rem; } .founder-photo { max-width: 240px; } }
 
 /* Buttons */
 .btn { display: inline-block; font-family: "Poppins", sans-serif; font-weight: 600; text-decoration: none; border: 0; cursor: pointer; border-radius: 999px; padding: .85rem 1.5rem; font-size: 1rem; transition: transform .15s ease, box-shadow .15s ease; }
@@ -185,3 +238,13 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 
 .prose h2 { margin-top: 2rem; font-size: 1.4rem; }
 .prose { max-width: 75ch; }
+
+/* Ventures: a plain, aligned list (not buttons) */
+.ventures { border-top: 2px solid var(--midnight); margin-top: 1.4rem; padding-top: 1rem; }
+.ventures h3 { font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .4rem; }
+.ventures ol { list-style: none; margin: 0; padding: 0; }
+.ventures li { display: grid; grid-template-columns: 1rem 1fr auto; align-items: center; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid #E3E7EF; cursor: default; }
+.ventures li::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--coral); transform: translateY(-2px); }
+.ventures .v-name { font-weight: 800; color: var(--midnight); }
+.ventures .v-field { color: var(--muted); font-size: .88rem; font-weight: 600; text-align: right; }
+@media (max-width: 560px) { .ventures li { grid-template-columns: 1rem 1fr; } .ventures .v-field { grid-column: 2; text-align: left; } }
