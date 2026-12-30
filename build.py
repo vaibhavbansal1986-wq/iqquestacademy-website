@@ -373,7 +373,7 @@ page("about.html", "About us | IQ Quest Academy, Gurugram",
       <div class="ventures">
         <h3>Ventures co-founded</h3>
         <ol>
-          <li><span class="v-name">PremiumCAD Private Limited</span></li>
+          <li><span class="v-name">PremiumCAD Private Limited</span><span class="v-field">Engineering outsourcing for US solar companies</span></li>
           <li><span class="v-name">RS Solar</span><span class="v-field">Solar energy</span></li>
           <li><span class="v-name">RKN Financial Services</span><span class="v-field">Financial consultancy</span></li>
           <li><span class="v-name">Zefficacy Software and AI Private Limited</span><span class="v-field">Software and AI</span></li>
