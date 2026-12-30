@@ -45,8 +45,7 @@ def page(filename, title, description, body, scripts=()):
         cur = ' aria-current="page"' if href == filename else ""
         if not kids:
             return f'<li><a href="{href}"{cur}>{label}</a></li>'
-        sub = (f'<li class="sub-overview"><a href="{href}"><strong>Open the {label} page</strong><span>Everything in one place</span></a></li>'
-               + "".join(f'<li><a href="{h}"><strong>{t}</strong><span>{d}</span></a></li>' for h, t, d in kids))
+        sub = "".join(f'<li><a href="{h}"><strong>{t}</strong><span>{d}</span></a></li>' for h, t, d in kids)
         mid = href.split(".")[0] + "-menu"
         return (f'<li class="has-menu"><div class="menu-head"><a href="{href}"{cur}>{label}</a>'
                 f'<button class="sub-toggle" type="button" aria-expanded="false" aria-controls="{mid}" aria-label="Show {label} options">'

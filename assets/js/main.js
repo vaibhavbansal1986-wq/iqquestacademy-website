@@ -28,15 +28,6 @@
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
   });
-  // On phones and tablets, tapping a heading drops its list instead of leaving the page
-  var small = window.matchMedia ? window.matchMedia("(max-width: 960px)") : { matches: false };
-  menus.forEach(function (li) {
-    li.querySelector(".menu-head > a").addEventListener("click", function (e) {
-      if (!small.matches) return;
-      e.preventDefault();
-      li.querySelector(".sub-toggle").click();
-    });
-  });
   document.addEventListener("click", function (e) {
     if (!e.target.closest(".has-menu")) menus.forEach(function (m) { m.classList.remove("open"); m.querySelector(".sub-toggle").setAttribute("aria-expanded", "false"); });
   });

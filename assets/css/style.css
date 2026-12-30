@@ -78,14 +78,15 @@ img { max-width: 100%; display: block; }
   .nav-links > li, .has-menu { position: static; flex: none; }
   .nav-links a { padding: .45rem .55rem; font-size: .9rem; white-space: nowrap; }
   .menu-head > a { padding-right: 0; }
-  .sub-toggle { width: 22px; height: 30px; }
+  .sub-toggle { width: 32px; height: 34px; }
   .nav-links .btn { margin-left: .2rem; }
   .submenu { position: absolute; left: 0; right: 0; top: 100%; width: auto; transform: translateY(-6px); border-radius: 0 0 18px 18px; padding: .5rem; max-height: 70vh; overflow-y: auto; }
   .has-menu.open .submenu { opacity: 1; visibility: visible; transform: none; }
   .has-menu.open > .menu-head > a { color: var(--white); background: var(--midnight-2); }
-  .sub-overview { display: block; }
 }
-.sub-overview { display: none; }
+@media (hover: hover) and (max-width: 960px) {
+  .has-menu:hover .submenu, .has-menu:focus-within .submenu { opacity: 1; visibility: visible; transform: none; }
+}
 
 /* Smooth page changes */
 @view-transition { navigation: auto; }
